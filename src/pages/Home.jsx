@@ -5,6 +5,7 @@ import Hero from '../components/Hero';
 import About from '../components/About';
 import Works from '../components/Works';
 import RoleWorks from '../components/RoleWorks';
+import AiWorks from '../components/AiWorks';
 import Footer from '../components/Footer';
 import SidePanel from '../components/SidePanel';
 import { usePrefs, RoleScope } from '../context/Prefs';
@@ -36,7 +37,7 @@ function HomeContent({ role }) {
       {!isTablet && <SidePanel className="panel--fixed" fly />}
       <Hero role={role} />
       <About />
-      {role === 'product' ? <Works /> : <RoleWorks />}
+      {role === 'product' ? <Works /> : role === 'ai' ? <AiWorks /> : <RoleWorks />}
       <Footer withPanel role={role} />
     </>
   );

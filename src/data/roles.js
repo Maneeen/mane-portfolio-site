@@ -3,6 +3,7 @@
 export const roles = [
   { id: 'product', path: '/', en: 'Product designer', ru: 'Продуктовый дизайнер' },
   { id: 'marketing', path: '/marketing', en: 'Marketing', ru: 'Маркетинг' },
+  { id: 'ai', path: '/ai-creator', en: 'AI creator', ru: 'AI-креатор' },
 ];
 
 export const getRole = (id) => roles.find((r) => r.id === id);

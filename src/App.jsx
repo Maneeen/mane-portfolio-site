@@ -22,6 +22,7 @@ export default function App() {
         <Route path="/" element={<Home key="product" />} />
         <Route path="/work/:slug" element={<CaseStudy />} />
         <Route path="/marketing" element={<Home key="marketing" role="marketing" />} />
+        <Route path="/ai-creator" element={<Home key="ai" role="ai" />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </>

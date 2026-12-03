@@ -1439,3 +1439,202 @@ img {
     padding-left: var(--section-x);
   }
 }
+
+.mcase--meta .mcase__logo {
+  width: 30%;
+}
+
+/* ── AI creator: scroll-driven reels ─────────────────── */
+.ai-works__title {
+  margin: 0 0 8px;
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ai-works__note {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--muted);
+}
+
+.ai-works__pin {
+  overflow: hidden;
+  padding: clamp(32px, 5vh, 56px) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ai-works__track {
+  display: flex;
+  width: max-content;
+  animation: reels-drift var(--dur, 50s) linear infinite;
+}
+
+.ai-works__pin:hover .ai-works__track {
+  animation-play-state: paused;
+}
+
+/* margin instead of gap so that half the track is exactly one loop */
+.ai-works__track > .reel {
+  margin-right: clamp(16px, 2vw, 28px);
+}
+
+@keyframes reels-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-works__track {
+    animation-duration: calc(var(--dur, 50s) * 4);
+  }
+}
+
+.reel {
+  position: relative;
+  flex: none;
+  width: clamp(220px, 20vw, 300px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #111;
+  transform-origin: 50% 80%;
+}
+
+.reel__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.reel__sound {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.reel__cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 40px 16px 16px;
+  color: #fff;
+  font-size: 13px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.reel__cap strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.reel__num {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.reel--empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background: #2a2a2a;
+  color: #8c8c8c;
+}
+
+:root[data-theme='light'] .reel--empty {
+  background: #e6e6e6;
+  color: #767676;
+}
+
+.reel__soon {
+  font-size: 14px;
+}
+
+.ai-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 40px;
+  text-align: center;
+}
+
+.ai-tools__list {
+  justify-content: center;
+}
+
+.ai-tools__label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ai-tools__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root[data-theme='light'] .ai-tool {
+  border: 1px solid var(--line);
+}
+
+.ai-tool img {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 1024px) {
+  .reel {
+    width: min(56vw, 260px);
+  }
+}
+
+.ai-works {
+  overflow-x: clip;
+}
+
+/* AI creator: pull the reels closer to the tools under Skills */
+#about:has(.ai-tools) {
+  padding-bottom: clamp(24px, 3vw, 48px);
+}
+
+.ai-works {
+  padding-top: clamp(24px, 3vw, 48px);
+}

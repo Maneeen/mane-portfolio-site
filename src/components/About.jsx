@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePrefs } from '../context/Prefs';
 import Skills from './Skills';
+import { AiTools } from './AiWorks';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,7 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function About() {
-  const { t, lang } = usePrefs();
+  const { t, lang, role } = usePrefs();
   const statementRef = useRef(null);
 
   // Words fade in as the statement scrolls through the viewport.
@@ -74,6 +75,7 @@ export default function About() {
 
         <div className="about__row about__row--skills">
           <Skills />
+          {role === 'ai' && <AiTools />}
         </div>
       </div>
     </section>

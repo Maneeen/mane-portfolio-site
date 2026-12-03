@@ -26,6 +26,21 @@ export const marketingCases = [
     },
   },
   {
+    id: 'meta',
+    logos: ['/logos/meta.svg'],
+    bg: '#FFFFFF',
+    ru: {
+      title: 'Арбитраж трафика в Meta Ads',
+      desc: 'Курс «Практический арбитраж»: аккаунты и фарм, антидетект и прокси, платёжки, поиск связок, креативы и запуск рекламы в Ads Manager.',
+      tags: ['Meta Ads', 'Арбитраж трафика', 'Курс'],
+    },
+    en: {
+      title: 'Media buying on Meta Ads',
+      desc: 'Practical Media Buying course: ad accounts and farming, anti-detect browsers and proxies, payment cards, finding profitable setups, creatives and launching ads in Ads Manager.',
+      tags: ['Meta Ads', 'Media buying', 'Course'],
+    },
+  },
+  {
     id: 'avito',
     image: '/marketing/avito.webp',
     bg: '#FFFFFF',
