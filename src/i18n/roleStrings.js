@@ -27,8 +27,8 @@ export const roleStrings = {
       roleWorks: {
         label: 'Works',
         title: 'AI videos',
-        note: 'Hover to pause. Click a video to turn the sound on.',
-        noteTouch: 'Tap a video to turn the sound on.',
+        note: 'Scroll sideways or drag to browse. Click a video to turn the sound on.',
+        noteTouch: 'Swipe to browse. Tap a video to turn the sound on.',
         soon: 'Coming soon',
         soundOn: 'Sound on',
         soundOff: 'Sound off',
@@ -110,8 +110,8 @@ export const roleStrings = {
       roleWorks: {
         label: 'Работы',
         title: 'AI-видео',
-        note: 'Наведите, чтобы остановить. Нажмите на видео, чтобы включить звук.',
-        noteTouch: 'Нажмите на видео, чтобы включить звук.',
+        note: 'Листайте вбок тачпадом или перетаскивайте мышкой. Нажмите на видео, чтобы включить звук.',
+        noteTouch: 'Листайте ролики пальцем. Нажмите на видео, чтобы включить звук.',
         soon: 'Скоро',
         soundOn: 'Звук включён',
         soundOff: 'Без звука',

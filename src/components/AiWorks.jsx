@@ -59,12 +59,93 @@ function Reel({ item, index, lang, w, hidden }) {
 
 // Works block of the AI creator page: an endless row of reels that slowly
 // drifts on its own (the list is rendered twice so the loop has no seam).
-// Hovering pauses it.
+// Hovering pauses it; horizontal scroll and drag move it.
 export default function AiWorks() {
   const { t, lang } = usePrefs();
   const w = t.roleWorks;
   const isTablet = useIsTablet();
   const loop = [...aiWorks, ...aiWorks];
+  const pinRef = useRef(null);
+  const trackRef = useRef(null);
+
+  // The row drifts on its own; horizontal wheel / trackpad and drag move it
+  // too. Offset wraps at half the track, where the second copy starts.
+  useEffect(() => {
+    const pin = pinRef.current;
+    const track = trackRef.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const speed = reduce ? 0 : 32; // px per second
+    let offset = 0;
+    let hover = false;
+    let drag = null;
+    let last = performance.now();
+    let raf;
+
+    const wrap = () => {
+      const half = track.scrollWidth / 2;
+      if (!half) return;
+      offset = ((offset % half) + half) % half;
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(now - last, 64) / 1000;
+      last = now;
+      if (!hover && !drag) offset += speed * dt;
+      wrap();
+      track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    const onWheel = (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return; // vertical scroll keeps scrolling the page
+      e.preventDefault();
+      offset += dx;
+    };
+    const onDown = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, start: offset, moved: false };
+    };
+    const onMove = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
+        drag.moved = true;
+        pin.setPointerCapture?.(e.pointerId);
+      }
+      if (drag.moved) offset = drag.start - dx;
+    };
+    const onUp = () => {
+      if (drag?.moved) {
+        // swallow the click that ends a drag so it doesn't toggle sound
+        const stop = (ev) => ev.stopPropagation();
+        pin.addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => pin.removeEventListener('click', stop, { capture: true }), 0);
+      }
+      drag = null;
+    };
+    const onEnter = (e) => e.pointerType === 'mouse' && (hover = true);
+    const onLeave = () => (hover = false);
+
+    pin.addEventListener('wheel', onWheel, { passive: false });
+    pin.addEventListener('pointerdown', onDown);
+    pin.addEventListener('pointermove', onMove);
+    pin.addEventListener('pointerup', onUp);
+    pin.addEventListener('pointercancel', onUp);
+    pin.addEventListener('pointerenter', onEnter);
+    pin.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      pin.removeEventListener('wheel', onWheel);
+      pin.removeEventListener('pointerdown', onDown);
+      pin.removeEventListener('pointermove', onMove);
+      pin.removeEventListener('pointerup', onUp);
+      pin.removeEventListener('pointercancel', onUp);
+      pin.removeEventListener('pointerenter', onEnter);
+      pin.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
 
   return (
     <section id="works" className="section with-panel ai-works">
@@ -72,8 +153,8 @@ export default function AiWorks() {
       <h2 className="ai-works__title">{w.title}</h2>
       <p className="ai-works__note">{isTablet ? w.noteTouch : w.note}</p>
 
-      <div className="ai-works__pin">
-        <div className="ai-works__track" style={{ '--dur': `${aiWorks.length * 10}s` }}>
+      <div className="ai-works__pin" ref={pinRef}>
+        <div className="ai-works__track" ref={trackRef}>
           {loop.map((item, i) => (
             <Reel
               key={`${item.id}-${i}`}
@@ -86,7 +167,6 @@ export default function AiWorks() {
           ))}
         </div>
       </div>
-
     </section>
   );
 }

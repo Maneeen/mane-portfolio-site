@@ -1468,28 +1468,18 @@ img {
 .ai-works__track {
   display: flex;
   width: max-content;
-  animation: reels-drift var(--dur, 50s) linear infinite;
+  will-change: transform;
 }
 
-.ai-works__pin:hover .ai-works__track {
-  animation-play-state: paused;
+.ai-works__pin {
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
 }
 
 /* margin instead of gap so that half the track is exactly one loop */
 .ai-works__track > .reel {
   margin-right: clamp(16px, 2vw, 28px);
-}
-
-@keyframes reels-drift {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-works__track {
-    animation-duration: calc(var(--dur, 50s) * 4);
-  }
 }
 
 .reel {
