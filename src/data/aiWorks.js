@@ -3,6 +3,7 @@
 export const aiWorks = [
   {
     id: 'cream',
+    tags: ['ugc', 'skincare', 'beauty', 'aiads'],
     video: '/ai/cream.mp4',
     poster: '/ai/cream.jpg',
     ru: { title: 'Крем для лица', note: 'UGC-реклама ухода за кожей' },
@@ -10,6 +11,7 @@ export const aiWorks = [
   },
   {
     id: 'makeup',
+    tags: ['glowup', 'makeup', 'transformation', 'aivideo'],
     video: '/ai/makeup.mp4',
     poster: '/ai/makeup.jpg',
     ru: { title: 'Glow up', note: 'Трансформация с макияжем' },
@@ -17,6 +19,7 @@ export const aiWorks = [
   },
   {
     id: 'lip-oil',
+    tags: ['beauty', 'storytelling', 'advert', 'aiads'],
     video: '/ai/lip-oil.mp4',
     poster: '/ai/lip-oil.jpg',
     ru: { title: 'Lip Glow Oil', note: 'Реклама-история для бьюти-бренда' },
@@ -24,6 +27,7 @@ export const aiWorks = [
   },
   {
     id: 'gym',
+    tags: ['ugc', 'gym', 'fitness', 'advert'],
     video: '/ai/gym.mp4',
     poster: '/ai/gym.jpg',
     ru: { title: 'Протеин', note: 'UGC-реклама для фитнес-бренда' },
@@ -31,6 +35,7 @@ export const aiWorks = [
   },
   {
     id: 'fat-fit',
+    tags: ['ugc', 'fitness', 'transformation', 'aivideo'],
     video: '/ai/fat-fit.mp4',
     poster: '/ai/fat-fit.jpg',
     ru: { title: 'Fat → Fit', note: 'UGC-ролик о трансформации' },
@@ -40,12 +45,12 @@ export const aiWorks = [
 
 // Tools shown as chips under the carousel. `icon` is optional.
 export const aiTools = [
-  { name: 'Seedance 2.0', icon: '/ai/tools/seedance.svg' },
-  { name: 'Kling 3', icon: '/ai/tools/kling.svg' },
-  { name: 'Veo 3.1', icon: '/ai/tools/google.svg' },
+  { name: 'Seedance 2.0', icon: '/ai/tools/seedance.svg', mono: true },
+  { name: 'Kling 3', icon: '/ai/tools/kling.svg', mono: true },
+  { name: 'Veo 3.1', icon: '/ai/tools/google.svg', mono: true },
   { name: 'Nano Banana', icon: '/ai/tools/gemini.svg' },
   { name: 'Gemini 3 Pro', icon: '/ai/tools/gemini.svg' },
-  { name: 'ElevenLabs', icon: '/ai/tools/elevenlabs.svg' },
+  { name: 'ElevenLabs', icon: '/ai/tools/elevenlabs.svg', mono: true },
   { name: 'Claude', icon: '/ai/tools/claude.svg' },
   { name: 'Remotion', icon: '/ai/tools/remotion.svg' },
   { name: 'HyperFrames' },

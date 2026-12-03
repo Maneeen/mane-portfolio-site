@@ -7,7 +7,7 @@ export const roleStrings = {
       pageTitle: 'Mane Airapetyan — AI creator',
       role: ['AI creator'],
       roleSplit: { left: ['AI creator'], right: '' },
-      experience: { value: '9', label: 'AI tools I work with', lines: ['9 AI tools', 'I work with'] },
+      experience: { value: '9', label: 'AI tools I work with' },
       about: {
         statement:
           "I'm a marketer and a designer, so in AI video I think first about what hooks people in the first seconds. I see the picture in my head, and AI helps me build it fast.",
@@ -27,8 +27,11 @@ export const roleStrings = {
       roleWorks: {
         label: 'Works',
         title: 'AI videos',
-        note: 'Scroll sideways or drag to browse. Click a video to turn the sound on.',
-        noteTouch: 'Swipe to browse. Tap a video to turn the sound on.',
+        note: 'Scroll sideways or drag to browse. Click a video to open it.',
+        noteTouch: 'Swipe to browse. Tap a video to open it.',
+        close: 'Close',
+        prev: 'Previous video',
+        next: 'Next video',
         soon: 'Coming soon',
         soundOn: 'Sound on',
         soundOff: 'Sound off',
@@ -90,7 +93,7 @@ export const roleStrings = {
       pageTitle: 'Мане Айрапетян — AI-креатор',
       role: ['AI-креатор'],
       roleSplit: { left: ['AI-креатор'], right: '' },
-      experience: { value: '9', label: 'AI-инструментов в работе', lines: ['9 инструментов', 'в работе'] },
+      experience: { value: '9', label: 'AI-инструментов в работе' },
       about: {
         statement:
           'Я маркетолог и дизайнер, поэтому в AI-видео сначала думаю, что зацепит человека в первые секунды. Картинку вижу заранее, а нейросети помогают быстро её собрать.',
@@ -110,8 +113,11 @@ export const roleStrings = {
       roleWorks: {
         label: 'Работы',
         title: 'AI-видео',
-        note: 'Листайте вбок тачпадом или перетаскивайте мышкой. Нажмите на видео, чтобы включить звук.',
-        noteTouch: 'Листайте ролики пальцем. Нажмите на видео, чтобы включить звук.',
+        note: 'Листайте вбок тачпадом или перетаскивайте мышкой. Нажмите на видео, чтобы открыть его.',
+        noteTouch: 'Листайте ролики пальцем. Нажмите на видео, чтобы открыть его.',
+        close: 'Закрыть',
+        prev: 'Предыдущее видео',
+        next: 'Следующее видео',
         soon: 'Скоро',
         soundOn: 'Звук включён',
         soundOff: 'Без звука',

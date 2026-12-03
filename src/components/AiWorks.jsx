@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { usePrefs } from '../context/Prefs';
 import { aiWorks, aiTools } from '../data/aiWorks';
 import { useIsTablet } from '../hooks/useMediaQuery';
 
-// One 9:16 card: a muted looping video (tap for sound) or a grey placeholder
-function Reel({ item, index, lang, w, hidden }) {
+// One 9:16 card: a muted looping video (the pill turns the sound on, a click
+// opens it in the lightbox) or a grey placeholder
+function Reel({ item, index, lang, w, hidden, onOpen }) {
   const ref = useRef(null);
   const [muted, setMuted] = useState(true);
   const c = item[lang] ?? item.en;
@@ -18,7 +21,13 @@ function Reel({ item, index, lang, w, hidden }) {
       { threshold: 0.4 }
     );
     io.observe(v);
-    return () => io.disconnect();
+    // the lightbox takes over the sound
+    const hush = () => setMuted(true);
+    window.addEventListener('ai-lightbox-open', hush);
+    return () => {
+      io.disconnect();
+      window.removeEventListener('ai-lightbox-open', hush);
+    };
   }, []);
 
   const num = String(index + 1).padStart(2, '0');
@@ -43,7 +52,7 @@ function Reel({ item, index, lang, w, hidden }) {
         loop
         playsInline
         preload="metadata"
-        onClick={() => setMuted((m) => !m)}
+        onClick={() => onOpen(index)}
       />
       <button type="button" className="reel__sound" onClick={() => setMuted((m) => !m)}>
         {muted ? w.soundOff : w.soundOn}
@@ -67,6 +76,12 @@ export default function AiWorks() {
   const loop = [...aiWorks, ...aiWorks];
   const pinRef = useRef(null);
   const trackRef = useRef(null);
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
 
   // The row drifts on its own; horizontal wheel / trackpad and drag move it
   // too. Offset wraps at half the track, where the second copy starts.
@@ -90,7 +105,7 @@ export default function AiWorks() {
     const tick = (now) => {
       const dt = Math.min(now - last, 64) / 1000;
       last = now;
-      if (!hover && !drag) offset += speed * dt;
+      if (!hover && !drag && openRef.current === null) offset += speed * dt;
       wrap();
       track.style.transform = `translate3d(${-offset}px, 0, 0)`;
       raf = requestAnimationFrame(tick);
@@ -163,11 +178,96 @@ export default function AiWorks() {
               lang={lang}
               w={w}
               hidden={i >= aiWorks.length}
+              onOpen={setOpen}
             />
           ))}
         </div>
       </div>
+
+      {open !== null &&
+        (isTablet ? (
+          <MobileReels start={open} lang={lang} w={w} onClose={close} />
+        ) : (
+          <Lightbox start={open} lang={lang} w={w} onClose={close} />
+        ))}
     </section>
+  );
+}
+
+// Full-screen player: arrows / keys / swipe go through the videos,
+// sound only from its button
+function Lightbox({ start, lang, w, onClose }) {
+  const items = aiWorks.filter((x) => x.video);
+  const [i, setI] = useState(() => Math.max(0, items.indexOf(aiWorks[start])));
+  const [muted, setMuted] = useState(true);
+  const swipe = useRef(null);
+  const n = items.length;
+  const go = useCallback((d) => setI((x) => (x + d + n) % n), [n]);
+
+  const onKey = useCallback(
+    (e) => {
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    },
+    [go]
+  );
+  usePlayerChrome(onClose, onKey);
+
+  const item = items[i];
+  const c = item[lang] ?? item.en;
+
+  return createPortal(
+    <div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={c.title}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => (swipe.current = e.clientX)}
+      onPointerUp={(e) => {
+        const dx = e.clientX - (swipe.current ?? e.clientX);
+        swipe.current = null;
+        if (e.pointerType !== 'mouse' && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+      }}
+    >
+      <button type="button" className="lightbox__btn lightbox__close" onClick={onClose} aria-label={w.close}>
+        <X size={20} />
+      </button>
+      <button type="button" className="lightbox__btn lightbox__arrow lightbox__arrow--prev" onClick={() => go(-1)} aria-label={w.prev}>
+        <ChevronLeft size={24} />
+      </button>
+
+      <figure className="lightbox__stage">
+        <div className="lightbox__frame">
+          <video
+            key={item.id}
+            className="lightbox__video"
+            src={item.video}
+            poster={item.poster}
+            autoPlay
+            loop
+            playsInline
+            muted={muted}
+          />
+          <button type="button" className="reel__sound" onClick={() => setMuted((m) => !m)}>
+            {muted ? w.soundOff : w.soundOn}
+          </button>
+        </div>
+        <figcaption className="lightbox__cap">
+          <span>
+            {String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+          </span>
+          <strong>{c.title}</strong>
+          <span>{c.note}</span>
+          <Tags tags={item.tags} />
+        </figcaption>
+      </figure>
+
+      <button type="button" className="lightbox__btn lightbox__arrow lightbox__arrow--next" onClick={() => go(1)} aria-label={w.next}>
+        <ChevronRight size={24} />
+      </button>
+    </div>,
+    document.body
   );
 }
 
@@ -180,11 +280,140 @@ export function AiTools() {
       <ul className="ai-tools__list">
         {aiTools.map((tool) => (
           <li key={tool.name} className="ai-tool">
-            {tool.icon && <img src={tool.icon} alt="" />}
+            {tool.icon && <img src={tool.icon} alt="" className={tool.mono ? 'is-mono' : undefined} />}
             {tool.name}
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+const Tags = ({ tags }) =>
+  tags?.length ? (
+    <ul className="ai-tags">
+      {tags.map((tag) => (
+        <li key={tag}>#{tag}</li>
+      ))}
+    </ul>
+  ) : null;
+
+// Shared by both players: body scroll lock, Esc to close, hush the carousel
+function usePlayerChrome(onClose, onKey) {
+  useEffect(() => {
+    window.dispatchEvent(new Event('ai-lightbox-open'));
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    const key = (e) => {
+      if (e.key === 'Escape') onClose();
+      else onKey?.(e);
+    };
+    window.addEventListener('keydown', key);
+    return () => {
+      root.style.overflow = prev;
+      window.removeEventListener('keydown', key);
+    };
+  }, [onClose, onKey]);
+}
+
+// Phones and tablets: full-screen videos you scroll vertically, like Reels.
+// Only the video on screen plays; sound only from its button.
+function MobileReels({ start, lang, w, onClose }) {
+  const items = aiWorks.filter((x) => x.video);
+  const first = Math.max(0, items.indexOf(aiWorks[start]));
+  const [muted, setMuted] = useState(true);
+  const feedRef = useRef(null);
+  usePlayerChrome(onClose);
+
+  // the list is rendered three times; we start in the middle copy and,
+  // whenever scrolling settles in an outer copy, jump back to the same
+  // video in the middle one, so the feed never ends
+  const n = items.length;
+  const feedItems = [...items, ...items, ...items];
+
+  useEffect(() => {
+    const feed = feedRef.current;
+    const h = () => feed.clientHeight;
+    feed.scrollTop = (n + first) * h();
+
+    const videos = [...feed.querySelectorAll('video')];
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const v = e.target;
+          if (e.intersectionRatio > 0.6) v.play().catch(() => {});
+          else {
+            v.pause();
+            v.currentTime = 0;
+          }
+        }),
+      { root: feed, threshold: [0, 0.6, 1] }
+    );
+    videos.forEach((v) => io.observe(v));
+
+    let timer;
+    const recenter = () => {
+      const idx = Math.round(feed.scrollTop / h());
+      if (idx < n || idx >= 2 * n) {
+        const target = (idx % n) + n;
+        // keep the sound/position feel: hand over the current time
+        const from = videos[idx];
+        const to = videos[target];
+        if (from && to) to.currentTime = from.currentTime;
+        feed.style.scrollSnapType = 'none';
+        feed.scrollTop = target * h();
+        feed.style.scrollSnapType = '';
+      }
+    };
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(recenter, 140);
+    };
+    feed.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+      feed.removeEventListener('scroll', onScroll);
+    };
+  }, [first, n]);
+
+  return createPortal(
+    <div className="mreels" role="dialog" aria-modal="true" aria-label={w.title}>
+      <div className="mreels__feed" ref={feedRef}>
+        {feedItems.map((item, k) => {
+          const c = item[lang] ?? item.en;
+          const i = k % n;
+          return (
+            <section key={`${item.id}-${k}`} className="mreel" aria-hidden={k < n || k >= 2 * n || undefined}>
+              <video
+                className="mreel__video"
+                src={item.video}
+                poster={item.poster}
+                loop
+                playsInline
+                muted={muted}
+                preload={Math.abs(k - n - first) <= 1 ? 'auto' : 'metadata'}
+              />
+              <div className="mreel__cap">
+                <span>
+                  {String(i + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+                </span>
+                <strong>{c.title}</strong>
+                <span>{c.note}</span>
+                <Tags tags={item.tags} />
+              </div>
+            </section>
+          );
+        })}
+      </div>
+      <button type="button" className="lightbox__btn mreels__close" onClick={onClose} aria-label={w.close}>
+        <X size={20} />
+      </button>
+      <button type="button" className="reel__sound mreels__sound" onClick={() => setMuted((m) => !m)}>
+        {muted ? w.soundOff : w.soundOn}
+      </button>
+    </div>,
+    document.body
   );
 }

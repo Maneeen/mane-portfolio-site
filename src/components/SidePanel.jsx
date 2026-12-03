@@ -125,11 +125,13 @@ export default function SidePanel({ className = '', fly = false, stacked = false
 
       <aside ref={panelRef} className={`panel ${className}`}>
         {stacked ? (
+          t.experience.lines && (
           <div className="panel__exp panel__exp--stacked">
             {t.experience.lines[0]}
             <br />
             {t.experience.lines[1]}
           </div>
+          )
         ) : (
           <div className="panel__exp">
             <strong>{t.experience.value}</strong>
