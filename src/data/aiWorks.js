@@ -70,7 +70,22 @@ export const promoWorks = [
     ru: { title: 'PM Tool: сообщение → задача', note: 'Эксплейнер функции SaaS-продукта' },
     en: { title: 'PM Tool: message → task', note: 'SaaS feature explainer' },
   },
-  { id: 'promo-soon-2' },
+  {
+    id: 'pmtool-updates',
+    video: '/ai/pmtool-updates.mp4',
+    poster: '/ai/pmtool-updates.jpg',
+    tags: ['saas', 'explainer', 'motion', 'productvideo'],
+    ru: { title: 'PM Tool: апдейты команды', note: 'Эксплейнер функции SaaS-продукта' },
+    en: { title: 'PM Tool: team updates', note: 'SaaS feature explainer' },
+  },
+  {
+    id: 'pmtool-files',
+    video: '/ai/pmtool-files.mp4',
+    poster: '/ai/pmtool-files.jpg',
+    tags: ['saas', 'explainer', 'motion', 'productvideo'],
+    ru: { title: 'PM Tool: файлы рядом с чатом', note: 'Эксплейнер функции SaaS-продукта' },
+    en: { title: 'PM Tool: files next to the chat', note: 'SaaS feature explainer' },
+  },
 ];
 
 // Tools shown as chips under the carousel. `icon` is optional.
