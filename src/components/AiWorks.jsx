@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { usePrefs } from '../context/Prefs';
-import { aiWorks, aiTools } from '../data/aiWorks';
+import { aiWorks, aiTools, promoWorks } from '../data/aiWorks';
 import { useIsTablet } from '../hooks/useMediaQuery';
 
 // One 9:16 card: a muted looping video (the pill turns the sound on, a click
@@ -78,6 +78,8 @@ export default function AiWorks() {
   const trackRef = useRef(null);
   const [open, setOpen] = useState(null);
   const close = useCallback(() => setOpen(null), []);
+  const [promo, setPromo] = useState(null);
+  const closePromo = useCallback(() => setPromo(null), []);
   const openRef = useRef(open);
   useEffect(() => {
     openRef.current = open;
@@ -184,6 +186,19 @@ export default function AiWorks() {
         </div>
       </div>
 
+      <div className="promo">
+        <h3 className="promo__title">{w.promoTitle}</h3>
+        <div className="promo__grid">
+          {promoWorks.map((item, i) => (
+            <PromoCard key={item.id} item={item} index={i} lang={lang} w={w} onOpen={setPromo} />
+          ))}
+        </div>
+      </div>
+
+      {promo !== null && (
+        <Lightbox start={promo} lang={lang} w={w} onClose={closePromo} list={promoWorks} wide />
+      )}
+
       {open !== null &&
         (isTablet ? (
           <MobileReels start={open} lang={lang} w={w} onClose={close} />
@@ -196,9 +211,9 @@ export default function AiWorks() {
 
 // Full-screen player: arrows / keys / swipe go through the videos,
 // sound only from its button
-function Lightbox({ start, lang, w, onClose }) {
-  const items = aiWorks.filter((x) => x.video);
-  const [i, setI] = useState(() => Math.max(0, items.indexOf(aiWorks[start])));
+function Lightbox({ start, lang, w, onClose, list = aiWorks, wide = false }) {
+  const items = list.filter((x) => x.video);
+  const [i, setI] = useState(() => Math.max(0, items.indexOf(list[start])));
   const [muted, setMuted] = useState(true);
   const swipe = useRef(null);
   const n = items.length;
@@ -218,7 +233,7 @@ function Lightbox({ start, lang, w, onClose }) {
 
   return createPortal(
     <div
-      className="lightbox"
+      className={`lightbox${wide ? ' lightbox--wide' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={c.title}
@@ -233,9 +248,11 @@ function Lightbox({ start, lang, w, onClose }) {
       <button type="button" className="lightbox__btn lightbox__close" onClick={onClose} aria-label={w.close}>
         <X size={20} />
       </button>
-      <button type="button" className="lightbox__btn lightbox__arrow lightbox__arrow--prev" onClick={() => go(-1)} aria-label={w.prev}>
-        <ChevronLeft size={24} />
-      </button>
+      {n > 1 && (
+        <button type="button" className="lightbox__btn lightbox__arrow lightbox__arrow--prev" onClick={() => go(-1)} aria-label={w.prev}>
+          <ChevronLeft size={24} />
+        </button>
+      )}
 
       <figure className="lightbox__stage">
         <div className="lightbox__frame">
@@ -263,9 +280,11 @@ function Lightbox({ start, lang, w, onClose }) {
         </figcaption>
       </figure>
 
-      <button type="button" className="lightbox__btn lightbox__arrow lightbox__arrow--next" onClick={() => go(1)} aria-label={w.next}>
-        <ChevronRight size={24} />
-      </button>
+      {n > 1 && (
+        <button type="button" className="lightbox__btn lightbox__arrow lightbox__arrow--next" onClick={() => go(1)} aria-label={w.next}>
+          <ChevronRight size={24} />
+        </button>
+      )}
     </div>,
     document.body
   );
@@ -286,6 +305,54 @@ export function AiTools() {
         ))}
       </ul>
     </div>
+  );
+}
+
+// Horizontal promo card: muted loop on screen, click opens the player
+function PromoCard({ item, index, lang, w, onOpen }) {
+  const ref = useRef(null);
+  const c = item[lang] ?? item.en;
+  const num = String(index + 1).padStart(2, '0');
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const io = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
+      { threshold: 0.4 }
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+
+  if (!item.video) {
+    return (
+      <article className="promo-card promo-card--empty">
+        <span className="reel__num">{num}</span>
+        <span className="reel__soon">{w.soon}</span>
+      </article>
+    );
+  }
+
+  return (
+    <article className="promo-card">
+      <video
+        ref={ref}
+        className="promo-card__video"
+        src={item.video}
+        poster={item.poster}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        onClick={() => onOpen(index)}
+      />
+      <div className="reel__cap">
+        <span className="reel__num">{num}</span>
+        <strong>{c.title}</strong>
+        <span>{c.note}</span>
+      </div>
+    </article>
   );
 }
 

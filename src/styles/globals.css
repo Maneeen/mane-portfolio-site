@@ -1881,3 +1881,76 @@ img {
   height: 34px;
   font-size: 13px;
 }
+
+/* AI creator: horizontal promo / explainer videos */
+.promo {
+  margin-top: clamp(32px, 5vw, 64px);
+}
+
+.promo__title {
+  margin: 0 0 20px;
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.promo__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+}
+
+.promo-card {
+  position: relative;
+  aspect-ratio: 1600 / 952;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #111;
+}
+
+.promo-card__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.promo-card .reel__cap {
+  padding-top: 56px;
+}
+
+.promo-card--empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  background: #2a2a2a;
+  color: #8c8c8c;
+}
+
+:root[data-theme='light'] .promo-card--empty {
+  background: #e6e6e6;
+  color: #767676;
+}
+
+.lightbox--wide .lightbox__frame {
+  height: auto;
+  width: min(80vw, calc(78vh * 1600 / 952));
+  aspect-ratio: 1600 / 952;
+}
+
+.lightbox--wide .lightbox__cap {
+  width: min(80vw, calc(78vh * 1600 / 952));
+}
+
+@media (max-width: 768px) {
+  .promo__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lightbox--wide .lightbox__frame,
+  .lightbox--wide .lightbox__cap {
+    width: 100%;
+  }
+}

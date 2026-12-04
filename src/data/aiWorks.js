@@ -2,6 +2,22 @@
 // are grey placeholders until Mane adds the next works.
 export const aiWorks = [
   {
+    id: 'bag',
+    tags: ['luxury', 'fashion', 'craft', 'aiads'],
+    video: '/ai/bag.mp4',
+    poster: '/ai/bag.jpg',
+    ru: { title: 'Кожаная сумка', note: 'Имиджевая реклама: от мастерской до образа' },
+    en: { title: 'Leather bag', note: 'Brand ad: from the workshop to the street' },
+  },
+  {
+    id: 'dress',
+    tags: ['ugc', 'fashion', 'tryon', 'advert'],
+    video: '/ai/dress.mp4',
+    poster: '/ai/dress.jpg',
+    ru: { title: 'Платье', note: 'UGC-примерка для fashion-бренда' },
+    en: { title: 'Dress', note: 'UGC try-on for a fashion brand' },
+  },
+  {
     id: 'cream',
     tags: ['ugc', 'skincare', 'beauty', 'aiads'],
     video: '/ai/cream.mp4',
@@ -41,6 +57,20 @@ export const aiWorks = [
     ru: { title: 'Fat → Fit', note: 'UGC-ролик о трансформации' },
     en: { title: 'Fat → Fit', note: 'UGC transformation video' },
   },
+];
+
+// Horizontal SaaS explainers / promo / motion videos under the reels.
+// Items without `video` are grey placeholders.
+export const promoWorks = [
+  {
+    id: 'pmtool-message-to-task',
+    video: '/ai/pmtool-message-to-task.mp4',
+    poster: '/ai/pmtool-message-to-task.jpg',
+    tags: ['saas', 'explainer', 'motion', 'productvideo'],
+    ru: { title: 'PM Tool: сообщение → задача', note: 'Эксплейнер функции SaaS-продукта' },
+    en: { title: 'PM Tool: message → task', note: 'SaaS feature explainer' },
+  },
+  { id: 'promo-soon-2' },
 ];
 
 // Tools shown as chips under the carousel. `icon` is optional.

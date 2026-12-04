@@ -36,6 +36,7 @@ export const roleStrings = {
         soundOn: 'Sound on',
         soundOff: 'Sound off',
         toolsLabel: 'Tools I use',
+        promoTitle: 'SaaS explainers, promo and motion videos',
       },
     },
     marketing: {
@@ -122,6 +123,7 @@ export const roleStrings = {
         soundOn: 'Звук включён',
         soundOff: 'Без звука',
         toolsLabel: 'Чем пользуюсь',
+        promoTitle: 'SaaS-эксплейнеры, промо и моушн-видео',
       },
     },
     marketing: {
