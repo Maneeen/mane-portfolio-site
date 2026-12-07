@@ -1894,14 +1894,24 @@ img {
   letter-spacing: -0.02em;
 }
 
-.promo__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.promo__row {
+  display: flex;
   gap: clamp(12px, 1.6vw, 20px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-right: 40px;
+}
+
+.promo__row::-webkit-scrollbar {
+  display: none;
 }
 
 .promo-card {
   position: relative;
+  flex: 0 0 calc(50% - 30px);
+  scroll-snap-align: start;
   aspect-ratio: 1600 / 952;
   overflow: hidden;
   border-radius: 20px;
@@ -1917,7 +1927,16 @@ img {
 }
 
 .promo-card .reel__cap {
-  padding-top: 56px;
+  padding: 28px 12px 10px;
+  font-size: 11px;
+}
+
+.promo-card .reel__cap strong {
+  font-size: 13px;
+}
+
+.promo-card .reel__num {
+  font-size: 10px;
 }
 
 .promo-card--empty {
@@ -1945,8 +1964,8 @@ img {
 }
 
 @media (max-width: 768px) {
-  .promo__grid {
-    grid-template-columns: 1fr;
+  .promo-card {
+    flex-basis: 85%;
   }
 
   .lightbox--wide .lightbox__frame,

@@ -5,6 +5,48 @@ import { usePrefs } from '../context/Prefs';
 import { aiWorks, aiTools, promoWorks } from '../data/aiWorks';
 import { useIsTablet } from '../hooks/useMediaQuery';
 
+// Cards play a light copy from /ai/preview/; the full file is for the players
+const preview = (src) => src.replace('/ai/', '/ai/preview/');
+
+// Loads the card video only when it comes near the screen and plays it
+// only while it is on screen
+function useCardVideo(ref, hasVideo) {
+  const [near, setNear] = useState(false);
+  const seen = useRef(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !hasVideo) return;
+    const load = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setNear(true);
+          load.disconnect();
+        }
+      },
+      { rootMargin: '0px 400px 300px 400px' }
+    );
+    const play = new IntersectionObserver(
+      ([e]) => {
+        seen.current = e.isIntersecting;
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.4 }
+    );
+    load.observe(v);
+    play.observe(v);
+    return () => {
+      load.disconnect();
+      play.disconnect();
+    };
+  }, [ref, hasVideo]);
+  // the source arrives after the card is already on screen
+  useEffect(() => {
+    if (near && seen.current) ref.current?.play().catch(() => {});
+  }, [ref, near]);
+  return near;
+}
+
 // One 9:16 card: a muted looping video (the pill turns the sound on, a click
 // opens it in the lightbox) or a grey placeholder
 function Reel({ item, index, lang, w, hidden, onOpen }) {
@@ -12,22 +54,12 @@ function Reel({ item, index, lang, w, hidden, onOpen }) {
   const [muted, setMuted] = useState(true);
   const c = item[lang] ?? item.en;
 
-  // play only while the card is on screen
+  const near = useCardVideo(ref, !!item.video);
+  // the lightbox takes over the sound
   useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const io = new IntersectionObserver(
-      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
-      { threshold: 0.4 }
-    );
-    io.observe(v);
-    // the lightbox takes over the sound
     const hush = () => setMuted(true);
     window.addEventListener('ai-lightbox-open', hush);
-    return () => {
-      io.disconnect();
-      window.removeEventListener('ai-lightbox-open', hush);
-    };
+    return () => window.removeEventListener('ai-lightbox-open', hush);
   }, []);
 
   const num = String(index + 1).padStart(2, '0');
@@ -46,12 +78,12 @@ function Reel({ item, index, lang, w, hidden, onOpen }) {
       <video
         ref={ref}
         className="reel__video"
-        src={item.video}
+        src={near ? preview(item.video) : undefined}
         poster={item.poster}
         muted={muted}
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         onClick={() => onOpen(index)}
       />
       <button type="button" className="reel__sound" onClick={() => setMuted((m) => !m)}>
@@ -188,7 +220,7 @@ export default function AiWorks() {
 
       <div className="promo">
         <h3 className="promo__title">{w.promoTitle}</h3>
-        <div className="promo__grid">
+        <div className="promo__row">
           {promoWorks.map((item, i) => (
             <PromoCard key={item.id} item={item} index={i} lang={lang} w={w} onOpen={setPromo} />
           ))}
@@ -314,16 +346,7 @@ function PromoCard({ item, index, lang, w, onOpen }) {
   const c = item[lang] ?? item.en;
   const num = String(index + 1).padStart(2, '0');
 
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const io = new IntersectionObserver(
-      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
-      { threshold: 0.4 }
-    );
-    io.observe(v);
-    return () => io.disconnect();
-  }, []);
+  const near = useCardVideo(ref, !!item.video);
 
   if (!item.video) {
     return (
@@ -339,12 +362,12 @@ function PromoCard({ item, index, lang, w, onOpen }) {
       <video
         ref={ref}
         className="promo-card__video"
-        src={item.video}
+        src={near ? preview(item.video) : undefined}
         poster={item.poster}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         onClick={() => onOpen(index)}
       />
       <div className="reel__cap">
@@ -460,7 +483,7 @@ function MobileReels({ start, lang, w, onClose }) {
                 loop
                 playsInline
                 muted={muted}
-                preload={Math.abs(k - n - first) <= 1 ? 'auto' : 'metadata'}
+                preload={Math.abs(k - n - first) <= 1 ? 'auto' : 'none'}
               />
               <div className="mreel__cap">
                 <span>
